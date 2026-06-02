@@ -11,10 +11,19 @@
     <main class="shell" aria-live="polite">
       <section class="chat-panel" aria-label="محادثة خاصة">
         <header class="topbar">
-          <div class="room-meta">
-            <span class="label">الغرفة</span>
+          <div class="identity">
+            <span class="avatar" aria-hidden="true">ق</span>
+            <div class="identity-text">
+              <span class="eyebrow">محادثة خاصة</span>
+              <strong>غرفة مؤقتة</strong>
+            </div>
+          </div>
+
+          <div class="room-card">
+            <span class="label">رمز الغرفة</span>
             <strong id="roomCode">...</strong>
           </div>
+
           <div class="top-actions">
             <button class="icon-button" id="copyLink" type="button" title="نسخ الرابط" aria-label="نسخ الرابط">
               <span aria-hidden="true">⧉</span>
@@ -23,8 +32,18 @@
         </header>
 
         <div class="status-line">
-          <span id="connectionState">جار الاتصال</span>
-          <span id="presence">0</span>
+          <span class="status-chip">
+            <span class="dot" id="connectionDot" aria-hidden="true"></span>
+            <span id="connectionState">جار الاتصال</span>
+          </span>
+          <span class="status-chip">
+            <span aria-hidden="true">◌</span>
+            <span id="presence">0</span>
+          </span>
+          <span class="status-chip">
+            <span aria-hidden="true">⌛</span>
+            <span>5 دقائق</span>
+          </span>
         </div>
 
         <ol class="messages" id="messages" aria-label="الرسائل"></ol>
@@ -35,7 +54,7 @@
             name="message"
             rows="1"
             maxlength="700"
-            placeholder="اكتب رسالة..."
+            placeholder="اكتب رسالتك..."
             aria-label="نص الرسالة"
           ></textarea>
           <button class="send-button" type="submit" aria-label="إرسال">

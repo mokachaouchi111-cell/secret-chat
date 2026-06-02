@@ -10,6 +10,7 @@
     roomCode: document.getElementById("roomCode"),
     copyLink: document.getElementById("copyLink"),
     panicButton: document.getElementById("panicButton"),
+    connectionDot: document.getElementById("connectionDot"),
     connectionState: document.getElementById("connectionState"),
     presence: document.getElementById("presence"),
     messages: document.getElementById("messages"),
@@ -25,9 +26,10 @@
   let tickTimer = null;
 
   els.roomCode.textContent = roomId;
+  setConnection("connecting");
 
   socket.on("connect", () => {
-    els.connectionState.textContent = "متصل";
+    setConnection("online");
     socket.emit("join-room", {
       roomId,
       displayName: "ضيف"
@@ -35,7 +37,7 @@
   });
 
   socket.on("disconnect", () => {
-    els.connectionState.textContent = "انقطع الاتصال";
+    setConnection("offline");
   });
 
   socket.on("joined", (payload) => {
@@ -79,10 +81,7 @@
     }
   });
 
-  els.input.addEventListener("input", () => {
-    els.input.style.height = "auto";
-    els.input.style.height = `${Math.min(132, els.input.scrollHeight)}px`;
-  });
+  els.input.addEventListener("input", resizeInput);
 
   els.copyLink.addEventListener("click", async () => {
     const url = new URL(window.location.href);
@@ -130,7 +129,7 @@
       try {
         await navigator.clipboard.writeText("");
       } catch {
-        // Clipboard access can be blocked by browser permissions.
+        // Some browsers block clipboard writes outside trusted user gestures.
       }
       setTimeout(() => setPrivacyShield(false), 1200);
     }
@@ -161,7 +160,7 @@
 
     socket.emit("send-message", { body });
     els.input.value = "";
-    els.input.style.height = "auto";
+    resizeInput();
     els.input.focus();
   }
 
@@ -189,6 +188,7 @@
 
       const ttl = document.createElement("span");
       ttl.className = "ttl";
+      ttl.dataset.expiresAt = message.expiresAt;
       ttl.textContent = remainingLabel(message.expiresAt);
 
       item.append(body, ttl);
@@ -203,18 +203,27 @@
 
     tickTimer = setInterval(() => {
       const now = Date.now();
-      let changed = false;
+      let removed = false;
 
       for (const [id, message] of messages) {
         if (message.expiresAt <= now) {
           messages.delete(id);
-          changed = true;
+          removed = true;
         }
       }
 
-      renderMessages();
-      if (changed) socket.emit("clear-expired");
+      if (removed) {
+        renderMessages();
+      } else {
+        updateTimers();
+      }
     }, 1000);
+  }
+
+  function updateTimers() {
+    for (const ttl of els.messages.querySelectorAll(".ttl")) {
+      ttl.textContent = remainingLabel(Number(ttl.dataset.expiresAt));
+    }
   }
 
   function remainingLabel(expiresAt) {
@@ -222,6 +231,23 @@
     const minutes = Math.floor(seconds / 60);
     const rest = String(seconds % 60).padStart(2, "0");
     return `${minutes}:${rest}`;
+  }
+
+  function resizeInput() {
+    els.input.style.height = "auto";
+    els.input.style.height = `${Math.min(140, els.input.scrollHeight)}px`;
+  }
+
+  function setConnection(state) {
+    const labels = {
+      connecting: "جار الاتصال",
+      online: "متصل",
+      offline: "انقطع الاتصال"
+    };
+
+    els.connectionState.textContent = labels[state] || labels.connecting;
+    els.connectionDot.classList.toggle("online", state === "online");
+    els.connectionDot.classList.toggle("offline", state === "offline");
   }
 
   function setPrivacyShield(active) {
