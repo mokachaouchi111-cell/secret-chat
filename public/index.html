@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>محادثة خاصة</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main class="shell" aria-live="polite">
+      <section class="chat-panel" aria-label="محادثة خاصة">
+        <header class="topbar">
+          <div class="room-meta">
+            <span class="label">الغرفة</span>
+            <strong id="roomCode">...</strong>
+          </div>
+          <div class="top-actions">
+            <button class="icon-button" id="copyLink" type="button" title="نسخ الرابط" aria-label="نسخ الرابط">
+              <span aria-hidden="true">⧉</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="status-line">
+          <span id="connectionState">جار الاتصال</span>
+          <span id="presence">0</span>
+        </div>
+
+        <ol class="messages" id="messages" aria-label="الرسائل"></ol>
+
+        <form class="composer" id="messageForm" autocomplete="off">
+          <textarea
+            id="messageInput"
+            name="message"
+            rows="1"
+            maxlength="700"
+            placeholder="اكتب رسالة..."
+            aria-label="نص الرسالة"
+          ></textarea>
+          <button class="send-button" type="submit" aria-label="إرسال">
+            <span aria-hidden="true">↵</span>
+          </button>
+        </form>
+      </section>
+    </main>
+
+    <button class="panic-button" id="panicButton" type="button" title="خروج سريع" aria-label="خروج سريع">
+      ×
+    </button>
+
+    <div class="privacy-shield" id="privacyShield" aria-hidden="true">
+      <span>مغلق مؤقتاً</span>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>

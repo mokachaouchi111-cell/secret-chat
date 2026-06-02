@@ -1,0 +1,16 @@
+{
+  "name": "secret-chat",
+  "version": "1.0.0",
+  "description": "Ephemeral real-time chat with panic exit and privacy shield.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "socket.io": "^4.8.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
